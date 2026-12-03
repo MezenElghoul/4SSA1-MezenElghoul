@@ -53,7 +53,28 @@ pipeline {
             }
         }
 
-        stage('5 - Generation du JAR') {
+        stage('5 - Analyse SonarQube') {
+            steps {
+                dir('backend') {
+                    // 'SonarQube' = serveur configure dans Administrer Jenkins > System
+                    // (URL + token sonar-token injectes, pas de token dans le pom.xml)
+                    withSonarQubeEnv('SonarQube') {
+                        sh 'mvn sonar:sonar'
+                    }
+                }
+            }
+        }
+
+        stage('6 - Quality Gate') {
+            steps {
+                // Resultat envoye par le webhook SonarQube -> /sonarqube-webhook/
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('7 - Generation du JAR') {
             steps {
                 dir('backend') {
                     sh 'mvn package -DskipTests'
