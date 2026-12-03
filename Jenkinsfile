@@ -59,7 +59,7 @@ pipeline {
                     // 'SonarQube' = serveur configure dans Administrer Jenkins > System
                     // (URL + token sonar-token injectes, pas de token dans le pom.xml)
                     withSonarQubeEnv('SonarQube') {
-                        sh 'mvn sonar:sonar'
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
                     }
                 }
             }
